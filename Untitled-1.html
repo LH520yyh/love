@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LY & HYH 专属恋爱纪念站 💌</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"微软雅黑",sans-serif}
+body{background:#fff5f8;color:#333;padding:20px;line-height:1.6;overflow-x:hidden}
+.container{max-width:900px;margin:0 auto;background:#fff;padding:30px;border-radius:20px;box-shadow:0 0 15px #ffd6e0;position:relative;z-index:10}
+h1{text-align:center;color:#e64980;margin-bottom:20px}
+.time-box{background:#ffe8f0;padding:20px;border-radius:15px;margin-bottom:30px;text-align:center}
+.time-box h3{margin-bottom:10px;color:#c2255c}
+
+/* 时间导航菜单 */
+.date-nav{
+  background:#fff0f6;
+  padding:15px 20px;
+  border-radius:15px;
+  margin-bottom:30px;
+  text-align:center;
+}
+.date-nav h3{
+  color:#c2255c;
+  margin-bottom:12px;
+}
+.date-tabs{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  justify-content:center;
+}
+.date-tab{
+  padding:8px 14px;
+  background:#ff79b0;
+  color:white;
+  border-radius:20px;
+  font-size:15px;
+  cursor:pointer;
+  transition:0.2s;
+}
+.date-tab:hover{
+  background:#e64980;
+}
+
+.birthday-box{display:flex;gap:20px;justify-content:center;margin:30px 0;flex-wrap:wrap}
+.birth-card{text-align:center;}
+.birthday-btn{padding:12px 25px;background:#ff79b0;color:white;border:none;border-radius:30px;text-decoration:none;font-size:18px;cursor: pointer;}
+.birthday-btn:hover{background:#e64980}
+.birth-date{margin-top:8px;font-size:16px;color:#e64980;font-weight:bold;}
+.album{margin-top:40px}
+.album h2{color:#c2255c;margin-bottom:20px;text-align:center}
+
+/* 年月分组标题 */
+.month-group{
+  border-left:4px solid #ff79b0;
+  padding:10px 15px;
+  margin:40px 0 20px;
+  background:#fff0f6;
+  border-radius:10px;
+  scroll-margin-top:20px;
+}
+.month-group h3{
+  color:#e64980;
+  font-size:18px;
+}
+
+/* 折叠按钮 */
+.fold-btn{
+  margin-left:12px;
+  padding:4px 10px;
+  background:#ff79b0;
+  color:white;
+  border:none;
+  border-radius:12px;
+  font-size:13px;
+  cursor:pointer;
+}
+.fold-btn:hover{
+  background:#e64980;
+}
+
+/* ========== 相册图片大小 ========== */
+.img-item{
+  margin-bottom:30px;
+  text-align:center;
+  border:1px solid #ffd6e0;
+  padding:15px;
+  border-radius:12px;
+  background:#fffafc;
+}
+.img-grid{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content:center;
+  margin-bottom:12px;
+}
+.img-grid img{
+  width:100%;
+  max-width:200px;
+  height:140px;
+  object-fit:cover;
+  border-radius:10px;
+  box-shadow:0 0 6px #ffb8d1;
+  cursor:pointer;
+  transition:transform 0.2s;
+}
+.img-grid img:hover{
+  transform:scale(1.03);
+}
+.img-desc{
+  margin-top:10px;
+  color:#666;
+  font-size:15px;
+  width:90%;
+  margin:0 auto;
+  min-height:40px;
+  padding:10px;
+  border:1px solid #ffcce0;
+  border-radius:8px;
+  background:#fffafc;
+}
+
+/* ========== 图片点击放大弹窗 ========== */
+.img-preview{
+  position:fixed;
+  top:0; left:0;
+  width:100vw; height:100vh;
+  background:rgba(0,0,0,0.85);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:9999;
+  display:none;
+  cursor:zoom-out;
+}
+.img-preview.show{
+  display:flex;
+}
+.img-preview img{
+  max-width:90%;
+  max-height:90vh;
+  border-radius:10px;
+  box-shadow:0 0 20px #fff;
+}
+
+.play-btn{margin:10px auto;padding:8px 16px;background:#ff6b9d;color:white;border:none;border-radius:20px;cursor:pointer;text-decoration:none;display:inline-block}
+.fall-item{position:fixed;top:-20px;pointer-events:none;z-index:1;font-size:24px;animation:fall linear infinite}
+@keyframes fall{
+  0%{transform:translateY(0) rotate(0deg);opacity:1}
+  100%{transform:translateY(100vh) rotate(360deg);opacity:0}
+}
+img {object-fit: cover;}
+img[src=""] {display: none;}
+
+/* 生日弹窗页面 */
+.birth-modal{
+  position:fixed;top:0;left:0;width:100%;height:100vh;
+  background:#fff0f6;z-index:999;
+  display:flex;flex-direction:column;align-items:center;
+  display:none;
+  overflow-y:auto; 
+  padding:80px 20px;
+  overscroll-behavior:none; 
+}
+.birth-modal.show{display:flex;}
+.birth-cake{font-size:100px;margin:20px 0;}
+.birth-title{font-size:32px;color:#e64980;margin-bottom:10px;}
+.birth-words{font-size:20px;color:#c2255c;margin-bottom:30px;max-width:80%;text-align:center;line-height:1.8}
+.back-btn{padding:12px 30px;background:#ff79b0;color:white;border:none;border-radius:30px;font-size:18px;cursor:pointer;margin-top:20px;}
+.back-btn:hover{background:#e64980}
+
+/* 蛋糕弹幕 */
+.danmaku{
+  position:absolute;white-space:nowrap;
+  font-size:22px;pointer-events:none;color:#ff5c8d;font-weight:bold;
+  left: 100vw;
+}
+
+/* 奔现手册样式 */
+.manual{margin-top:80px}
+.manual h2{color:#c2255c;margin-bottom:20px;text-align:center}
+.divider{text-align:center;font-size:30px;margin:60px 0;color:#e64980;}
+/* 生日相册样式 */
+.birth-album{margin-top:60px;width:100%;max-width:900px;}
+.birth-album h2{color:#c2255c;margin-bottom:20px;text-align:center}
+.birth-divider{text-align:center;font-size:30px;margin:40px 0;color:#e64980;}
+/* 弹幕不遮挡相册与按钮 */
+.danmaku-cover{position:relative;z-index:10;}
+</style>
+</head>
+<body>
+
+<!-- 图片预览弹窗 -->
+<div class="img-preview" id="imgPreview" onclick="closePreview()">
+  <img id="previewImg" src="">
+</div>
+
+<!-- 主页面 -->
+<div class="container">
+  <h1>💓 LY & HYH 我们的恋爱纪念站 💓</h1>
+  <div class="time-box">
+    <h3>我们在一起的时光</h3>
+    <p id="togetherDays"></p>
+  </div>
+
+  <!-- 时间导航菜单 -->
+  <div class="date-nav">
+    <h3>📅 快速跳转日期</h3>
+    <div id="dateTabs" class="date-tabs"></div>
+  </div>
+
+  <div class="birthday-box">
+    <div class="birth-card">
+      <div class="birthday-btn" onclick="openBirth('ly')">🎂 LY 生日</div>
+      <div class="birth-date" id="lyDate">07月23日</div>
+    </div>
+    <div class="birth-card">
+      <div class="birthday-btn" onclick="openBirth('hyh')">🎂 HYH 生日</div>
+      <div class="birth-date" id="hyhDate">02月20日</div>
+    </div>
+  </div>
+
+  <div class="album">
+    <h2>📷 LY & HYH 日常相册</h2>
+    <div style="text-align:center;margin-bottom:20px">
+      <a class="play-btn" href="https://music.163.com/#/song?id=1816164402" target="_blank">🎵 播放BGM</a>
+    </div>
+    <div id="albumList"></div>
+  </div>
+
+  <div class="divider">🌸</div>
+  <div class="manual">
+    <h2>🌟 奔现手册</h2>
+    <div id="manualList"></div>
+  </div>
+</div>
+
+<!-- 生日页面 -->
+<div class="birth-modal" id="birthModal">
+  <div class="birth-title" id="birthTitle"></div>
+  <div class="birth-cake">🎂</div>
+  <div class="birth-words" id="birthWords"></div>
+  
+  <div class="birth-divider">🎀</div>
+  <div class="birth-album danmaku-cover">
+    <h2>🎁 生日纪念相册</h2>
+    <div id="birthAlbumList"></div>
+  </div>
+  
+  <button class="back-btn danmaku-cover" onclick="closeBirth()">返回纪念站</button>
+</div>
+
+<script>
+// ========== 你们的日期 ==========
+const startDate = new Date("2026-05-11");
+const lyBirth = new Date("2006-07-23");
+const hyhBirth = new Date("2006-02-20");
+
+// 祝福语库
+const wordList = [
+  "生日快乐呀！愿你每天都被幸福包围～",
+  "新的一岁，平安喜乐，万事顺遂❤️",
+  "愿你永远被偏爱，永远被温柔以待",
+  "生日快乐！健康、开心、好运常在",
+  "愿你眼里有光，心中有爱，一路春暖花开",
+  "祝你生日快乐，所有美好都如期而至",
+  "新岁无忧，温柔有趣，平安顺遂",
+  "愿你一生努力，一生被爱，想要的都拥有",
+  "生日快乐！愿你笑容永远灿烂明亮",
+  "岁岁常欢愉，年年皆胜意🎂",
+  "愿你遍历山河，觉得人间值得",
+  "生日快乐！有我陪你度过每一年",
+  "愿你生活明朗，万物可爱，未来可期",
+  "新的一岁，继续闪闪发光吧✨",
+  "生日快乐！平安健康，永远开心",
+  "愿你每一岁都有新光景，每一步都有小欢喜",
+  "生日快乐！愿所有温柔和幸运都奔向你",
+  "愿你无忧无虑，被世界温柔拥抱",
+  "新的一岁，要更幸福更快乐呀❤️",
+  "生日快乐！愿你永远是最可爱的宝贝",
+  "愿你日子滚烫，快乐永远至上",
+  "岁岁平安，年年有我，生日快乐",
+  "愿你所得皆所期，所失皆无碍",
+  "生日快乐！永远被爱包围，永远幸福"
+];
+
+// ========== 相册数据 ==========
+let albumData = [
+  {
+    date:"2026-05-11",
+    imgs:["file:///D:/LYandHYH/图片/1.jpg"],
+    text:"2026.05.11 LY和HYH在一起了，往后的日子，想做你长久的依靠，把温柔和偏爱都只给你。谢谢你愿意走向我，未来的每一天，我都会认真对你，好好守护我们。"
+  },
+  {
+    date:"2026-05-12",
+    imgs:["file:///D:/LYandHYH/图片/2.jpg"],
+    text:"2026.05.12 用AI做了一个我两小时候一起吃蛋糕的图片，宝宝你把这张图片做成了我两抖音背景图，我们也有了小梨花。"
+  },
+  {
+    date:"2026-05-13",
+    imgs:["file:///D:/LYandHYH/图片/3.jpg"],
+    text:"2026.05.13 跃姐比心心，被我两当成表情包，这一天我给你取了许多称号，今天开始我就疯狂投喂我家宝宝了，这一天我拥有了很多属于宝宝之前的记忆，超级幸福！"
+  },
+  {
+    date:"2026-05-14",
+    imgs:["file:///D:/LYandHYH/图片/4.jpg"],
+    text:"2026.05.14 宝宝开运动会，但是学校很不好，不让宝宝跑路，但是好在还是出去玩了，然后宝宝吃了超级好吃的小菜园，宝宝度过了愉快的一天，这天的照片也是美美嘟~"
+  },
+  {
+    date:"2026-05-15",
+    imgs:["file:///D:/LYandHYH/图片/5.jpg"],
+    text:"2026.05.15 宝宝昨天走累了，我两赖在寝室里面就在床上面躺着，我两一起看了《云边有个小卖部》，宝宝哭成泪人了，但是好可爱，我给宝宝买的快递陆陆续续也到了，开心！"
+  },
+  {
+    date:"2026-05-16",
+    imgs:["file:///D:/LYandHYH/图片/6.jpg"],
+    text:"2026.05.16 今天实验性的用滴滴家人付，宝宝去逛街，而我守护微信步数榜首，宝宝买了一件超级搭的睡衣，好清新好适合，所以这张图是今天的代表，这一天我换了壁纸换了密码。"
+  },
+  {
+    date:"2026-05-17",
+    imgs:["file:///D:/LYandHYH/图片/7.jpg"],
+    text:"2026.05.17 宝宝爽吃水果拼盘，哥哥代言的防晒霜也到了，这一天我们疯狂发小猪表情包，然后小何同学又规划了一堆，希望他能做到，做不到跃姐打他得了！这一天也是这个网站的由来~我宝宝怎么这么美，我的天！"
+  },
+  {
+    date:"2026-05-18",
+    imgs:["file:///D:/LYandHYH/图片/8.jpg"],
+    text:"2026.05.18 哇塞，是宝宝的签名照，我要把它镶起来珍惜。这一天我开始进军我宝宝的洗漱方面，要注意女孩子的头发，给她买了洗发水还有大鸡腿，洗完澡的宝宝好美，嘿嘿嘿！"
+  },
+  {
+    date:"2026-05-19",
+    imgs:["file:///D:/LYandHYH/图片/9.jpg"],
+    text:"2026.05.19 吃早饭的跃姐一如既往的美丽动人，宝宝今天在上专业课，做了多多，小羊还有小人，可是我不能提前穿越回去告诉她要保存，这波怪我，也怪老师为什么要那么累人，心疼宝宝❤，给我宝宝点了最爱吃的小菜园，辣椒炒肉夯爆了，宝宝给我分享了她的视频，感觉宝宝记录的非常幸福，这一天我们商量好了属于我们的第一个（对）戒指，戒指不贵但是我会努力让它越来越贵！"
+  },
+  {
+    date:"2026-05-20",
+    imgs:["file:///D:/LYandHYH/图片/10.jpg","file:///D:/LYandHYH/图片/11.jpg"],
+    text:"2026.05.20 今天是白色情人节,也是我们度过的第一个情人节,宝宝给我买了一个世界上最珍贵的蛋糕,不是价格贵,不是世界上最好吃的,而是因为宝的话:“你也有小蛋糕啦,以后的情人节我陪你过。”,吃着蛋糕,想着话,小何内心早已激动的要死了(虽然宝宝才买的那天就已经超级迫不及待了)。晚上我们一起商量着国庆节的安排小何超级的幸福，而且我的作息也在宝宝的陪伴之中不知不觉的改善了，我爱你，跃姐！明天见，我要陪你400年~（400年到了怎么办，继续开通自动续年）"
+  },
+  {
+    date:"2026-05-21",
+    imgs:["file:///D:/LYandHYH/图片/12.jpg"],
+    text:"2026.05.21 "
+  }
+];
+
+// 奔现手册数据
+let manualData = [
+  {img:"manual1.jpg",text:"期待和宝贝奔现的第一天"},
+  {img:"manual2.jpg",text:"见面要紧紧抱住对方"},
+  {img:"manual3.jpg",text:"一起吃遍所有好吃的"}
+];
+// 生日相册数据
+let birthAlbumData = [
+  {img:"birth1.jpg",text:"生日专属纪念"},
+  {img:"birth2.jpg",text:"陪你过的第一个生日"},
+  {img:"birth3.jpg",text:"岁岁年年，有我相伴"}
+];
+
+// ========== 核心：按年月分组 + 排序 + 生成导航 ==========
+function groupByMonth(arr){
+  let groups = {};
+  arr.forEach(item=>{
+    if(!item.date) return;
+    let [y,m,d] = item.date.split('-');
+    let key = `${y}-${m}`;
+    if(!groups[key]) groups[key] = [];
+    groups[key].push(item);
+  });
+
+  let sortedKeys = Object.keys(groups).sort();
+  let result = [];
+  sortedKeys.forEach(key=>{
+    result.push({ month:key, list:groups[key].sort((a,b)=>a.date.localeCompare(b.date)) });
+  });
+  return result;
+}
+
+function renderDateTabs(groups){
+  const tabs = document.getElementById('dateTabs');
+  tabs.innerHTML = '';
+  groups.forEach(g=>{
+    let [y,m] = g.month.split('-');
+    let tab = document.createElement('div');
+    tab.className = 'date-tab';
+    tab.innerText = `${y}年${m}月`;
+    tab.onclick = ()=>{
+      document.getElementById(`month-${g.month}`).scrollIntoView({behavior:'smooth',block:'start'});
+    };
+    tabs.appendChild(tab);
+  });
+}
+
+// ========== 渲染相册 ==========
+function renderAlbum(){
+  const list = document.getElementById('albumList');
+  list.innerHTML = '';
+  let groups = groupByMonth(albumData);
+  renderDateTabs(groups);
+
+  groups.forEach((g, idx)=>{
+    let [y,m] = g.month.split('-');
+    let groupDiv = document.createElement('div');
+    groupDiv.className = 'month-group';
+    groupDiv.id = `month-${g.month}`;
+    groupDiv.innerHTML = `
+      <h3>${y}年${m}月
+        <button class="fold-btn" onclick="toggleFolder('month-${g.month}-content')">折叠</button>
+      </h3>`;
+    list.appendChild(groupDiv);
+
+    let content = document.createElement('div');
+    content.id = `month-${g.month}-content`;
+    g.list.forEach((item, i)=>{
+      const div = document.createElement('div');
+      div.className = 'img-item';
+      let uid = `item-${idx}-${i}`;
+      
+      let imgHtml = '<div class="img-grid">';
+      item.imgs.forEach(src=>{
+        imgHtml += `<img src="${src}" onclick="openPreview('${src}')">`;
+      });
+      imgHtml += '</div>';
+      
+      div.innerHTML = `
+        <button class="fold-btn" onclick="toggleItem('${uid}')" style="margin-bottom:10px">隐藏内容</button>
+        <div id="${uid}">
+          ${imgHtml}
+          <div class="img-desc">${item.text}</div>
+        </div>
+      `;
+      content.appendChild(div);
+    });
+    list.appendChild(content);
+  });
+}
+
+// 月份折叠
+function toggleFolder(id){
+  const el = document.getElementById(id);
+  const btn = document.querySelector(`#${id}`.replace('-content','') + ' .fold-btn');
+  if(el.style.display === 'none'){
+    el.style.display = 'block';
+    btn.innerText = '折叠';
+  }else{
+    el.style.display = 'none';
+    btn.innerText = '展开';
+  }
+}
+
+// 单条内容折叠
+function toggleItem(id){
+  const el = document.getElementById(id);
+  const btn = el.parentElement.querySelector('.fold-btn');
+  if(el.style.display === 'none'){
+    el.style.display = 'block';
+    btn.innerText = '隐藏内容';
+  }else{
+    el.style.display = 'none';
+    btn.innerText = '显示内容';
+  }
+}
+
+// 打开预览
+function openPreview(src){
+  const p = document.getElementById('imgPreview');
+  const img = document.getElementById('previewImg');
+  img.src = src;
+  p.classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+// 关闭预览
+function closePreview(){
+  document.getElementById('imgPreview').classList.remove('show');
+  document.body.style.overflow = 'auto';
+}
+
+// 渲染奔现手册
+function renderManual(){
+  const list = document.getElementById('manualList');
+  list.innerHTML = '';
+  manualData.forEach((item,index)=>{
+    const div = document.createElement('div');
+    div.className = 'img-item';
+    div.innerHTML = `
+      <img src="${item.img}" alt="奔现照片" onerror="this.style.display='none'">
+      <div class="img-desc">${item.text}</div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+// 渲染生日相册
+function renderBirthAlbum(){
+  const list = document.getElementById('birthAlbumList');
+  list.innerHTML = '';
+  birthAlbumData.forEach((item,index)=>{
+    const div = document.createElement('div');
+    div.className = 'img-item';
+    div.innerHTML = `
+      <img src="${item.img}" alt="生日照片" onerror="this.style.display='none'">
+      <div class="img-desc">${item.text}</div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+// 时间
+const now = new Date();
+const diff = Math.floor((now - startDate)/(1000*60*60*24));
+document.getElementById("togetherDays").innerText = `已经在一起 ${diff} 天啦 ❤`;
+
+renderAlbum();
+renderManual();
+renderBirthAlbum();
+
+// 飘落爱心
+function createFall(){
+  const el = document.createElement('div');
+  el.className = 'fall-item';
+  el.innerHTML = Math.random()>0.5?'❤️':'⭐';
+  el.style.left = Math.random()*100+'vw';
+  el.style.animationDuration = (Math.random()*4+3)+'s';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),7000);
+}
+setInterval(createFall,300);
+
+// 生日页面控制
+let danmakuTimer = null;
+function openBirth(type){
+  const modal = document.getElementById('birthModal');
+  const title = document.getElementById('birthTitle');
+  const words = document.getElementById('birthWords');
+  
+  if(type === 'ly'){
+    title.innerText = '💖 LY 生日快乐 💖';
+  }else{
+    title.innerText = '💙 HYH 生日快乐 💙';
+  }
+  
+  const randomWord = wordList[Math.floor(Math.random() * wordList.length)];
+  words.innerText = randomWord;
+  
+  modal.classList.add('show');
+  document.body.style.overflow='hidden';
+  startDanmaku();
+}
+
+function closeBirth(){
+  document.getElementById('birthModal').classList.remove('show');
+  document.body.style.overflow='auto';
+  stopDanmaku();
+}
+
+function startDanmaku(){
+  danmakuTimer = setInterval(()=>{
+    const txtList = ['生日快乐跃姐，要天天开心！','🎂','岁岁平安','健健康康','❤️','万事顺遂','被爱包围','好运爆棚',"永远18"];
+    const txt = txtList[Math.floor(Math.random()*txtList.length)];
+    const d = document.createElement('div');
+    d.className = 'danmaku';
+    d.innerText = txt;
+    d.style.top = Math.random()*35 + '%';
+    
+    const duration = Math.random() * 4 + 6;
+    d.style.transition = `left ${duration}s linear`;
+    
+    document.getElementById('birthModal').appendChild(d);
+    
+    setTimeout(()=>{
+      d.style.left = '-300px';
+    }, 50);
+    
+    setTimeout(()=>d.remove(), duration * 1000 + 100);
+  }, 600);
+}
+
+function stopDanmaku(){
+  clearInterval(danmakuTimer);
+}
+</script>
+</body>
+</html>
